@@ -284,6 +284,7 @@ class DG4162Page(QWidget):
             return
         try:
             station=getattr(self.profile_provider,'__self__',None)
+            if station is not None and station.load_running():raise ValueError('Stop the active load sweep first')
             if station is not None and getattr(station,'running',False):
                 raise ValueError('A Hameg scan is already active. Stop it before enabling the Rigol.')
             if station is not None and station.measurements_page.startup_page.is_running():

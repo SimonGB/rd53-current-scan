@@ -332,4 +332,7 @@ class MeasurementPage(QWidget):
         from startup_waveform_gui import StartupPage
         self.startup_page=StartupPage(station)
         self.modes.addTab(self.startup_page,'Pico · Startup waveforms')
+        from load_regulation_gui import LoadPage
+        self.load_page=LoadPage(station)
+        self.modes.addTab(self.load_page,'Hameg · Load regulation')
         layout.addWidget(self.modes,1)

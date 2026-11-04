@@ -1437,3 +1437,33 @@ plain braces; literal braces can be escaped as `{{` and `}}`. Invalid templates
 show an inline error and cannot be exported. **Merge identical legend entries**
 removes duplicate text from the legend while preserving all plotted curves.
 Title, template and merge setting persist in exported comparison JSON.
+
+### Testboard 2: gate-controlled load regulation
+
+Select **Measurements → Hameg · Load regulation**. Connect Hameg CH3 positive
+to J1 centre (gate), negative to J1 shield/local board ground; P9 connects the
+load drain path. Keep the existing DUT supply stable. Select a differential
+voltage measurement across M4 and a voltage input for Vout on the same board.
+The default conversion is `VM4 / 0.1` amperes for the fitted 0.1 ohm resistor.
+An ordinary grounded scope probe across M4 can short the output. Use a suitable
+differential probe or a compatible Venelin dV input. Do not use already
+current-scaled ADC readings as VM4. Verify your actual board revision.
+
+The sweep is open-loop gate voltage, not regulated load current. Gate current
+is mainly the 50 ohm gate-ground resistor current, not MOSFET drain current.
+Gate drive dissipates Vgate²/50 in that resistor. Check its fitted rating before
+raising the gate ceiling; 3 V needs 0.18 W, 5 V needs 0.5 W. Default 2 V sweep,
+50 mA gate limit, 0.1 W resistor budget and 50 mA/0.1 W load aborts are cautious
+starting settings, not certified board ratings. Verify DC MOSFET SOA, cooling,
+regulator current budget and resistor ratings. Datasheet absolute maximums are
+not operating recommendations. Software limits are checked after captures,
+so they are not instantaneous hardware current/power protection.
+
+Run simulation first, then a low-current hardware trial. Supply channel and
+gate channel must differ; master and DUT output must already be on, gate output
+off. The program verifies settings with the gate output off, enables at 0 V,
+sweeps, and attempts gate=0 plus gate output OFF on completion, stop or error.
+DUT supply settings remain unchanged. Data CSV, metadata and PNG/PDF load plots
+are stored in results/<name>/load_<timestamp>. The raw mapped means and formula
+are retained. Simulated and shutdown-error paths have automated tests; actual
+hardware must be checked experimentally.

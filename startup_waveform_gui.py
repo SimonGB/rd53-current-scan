@@ -59,6 +59,7 @@ class StartupPage(QWidget):
     def is_running(self):return self.worker is not None and self.worker.isRunning()
     def start(self):
         s=self.station
+        if s.load_running():return
         if self.is_running() or s.running or s.dg4162_page.is_running():QMessageBox.warning(self,'Measurement active','Stop the active measurement first.');return
         try:
             if not self.simulate.isChecked() and not self.verify.isChecked():raise ValueError('Verify wiring and limits before starting.')

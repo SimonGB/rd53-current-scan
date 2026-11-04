@@ -285,7 +285,7 @@ class Window(QMainWindow):
                 title,lambda checked=False,i=index:
                 self.station_tabs.setCurrentIndex(i))
         self.measure_menu.addSeparator()
-        for title in ('Startup sequences (CLI)','Load regulation (planned)'):
+        for title in ('Startup sequences (CLI)',):
             action=self.measure_menu.addAction(title)
             action.setEnabled(False)
         self.setStyleSheet(self.styleSheet()+'''QMainWindow,QWidget {background:#0c1825;color:#d8e5f2;font-size:12px;}
@@ -786,6 +786,7 @@ class Window(QMainWindow):
             self.reset_eta()
 
     def start(self):
+        if self.load_running():return
         if self.measurements_page.startup_page.is_running():
             QMessageBox.warning(self,'Startup sweep active','Stop the startup sweep first.')
             return
@@ -983,7 +984,13 @@ class Window(QMainWindow):
         self.boardtabs.setEnabled(True)
         self.backend.setEnabled(True)
 
+    def load_running(self):
+        return hasattr(self,'measurements_page') and self.measurements_page.load_page.is_running()
+
     def stop_active_measurement(self):
+        if self.load_running():
+            self.measurements_page.load_page.stop()
+            return
         if self.measurements_page.startup_page.is_running():
             self.measurements_page.startup_page.stop()
         elif self.dg4162_page.is_running():
@@ -992,6 +999,8 @@ class Window(QMainWindow):
             self.stop()
 
     def closeEvent(self,event):
+        if self.load_running():
+            self.measurements_page.load_page.stop();event.ignore();return
         if self.measurements_page.startup_page.is_running():
             self.measurements_page.startup_page.stop()
             event.ignore()
