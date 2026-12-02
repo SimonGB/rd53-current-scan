@@ -169,6 +169,10 @@ class Venelin:
         old=self.data.stat() if self.data.exists() else None
         numbers=[(int(c[4])-1)*8+int(c[-1]) for c in self.channels]
         lo=sum(1<<n for n in numbers if n<32); hi=sum(1<<(n-32) for n in numbers if n>=32)
+        # The LM32 upper-mask loop resumes at the end of the lower-mask walk.
+        # Include bit 31 so the first upper bit reads physical ADC channel 32.
+        if hi:
+            lo |= 1 << 31
         self.command('pm_adcs_startl',['--nsamples',str(samples),
             '--fadc-mask-0-31',hex(lo),'--fadc-mask-32-47',hex(hi),
             '--adc24-flag',hex(1 if next(iter(self.profiles.values()))['bits']==24 else 0),
